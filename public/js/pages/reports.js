@@ -31,9 +31,9 @@ export async function mountReports(container, user) {
         <div class="field"><label for="report-start-time">Hora inicial</label><input id="report-start-time" type="time" required value="00:00"></div>
         <div class="field"><label for="report-end">Data final</label><input id="report-end" type="date" required value="${today()}" max="${today()}"></div>
         <div class="field"><label for="report-end-time">Hora final</label><input id="report-end-time" type="time" required value="23:59"></div>
-      </div><div class="report-options-actions"><div class="form-actions"><button class="btn btn-primary" type="submit">Aplicar filtros</button><button class="btn" id="report-clear-filters" type="button">Limpar filtros</button><button class="btn" id="report-csv" type="button">Exportar CSV</button><button class="btn" id="report-pdf" type="button">Salvar PDF</button></div><div class="report-option-card"><label class="report-option"><input id="report-summary-toggle" type="checkbox"><span>Exibir indicadores e gráfico no relatório</span></label></div></div>
+      </div><div class="report-options-actions"><div class="form-actions"><button class="btn btn-primary" type="submit">Pesquisar</button><button class="btn" id="report-clear-filters" type="button">Limpar filtros</button><button class="btn" id="report-csv" type="button" disabled>Exportar CSV</button><button class="btn" id="report-pdf" type="button" disabled>Salvar PDF</button></div><div class="report-option-card"><label class="report-option"><input id="report-summary-toggle" type="checkbox"><span>Exibir indicadores e gráfico no relatório</span></label></div></div>
       </form></section>
-      <div id="report-results"><div class="empty">Carregando relatório...</div></div>`;
+      <div id="report-results"><div class="empty">Selecione os filtros e clique em Pesquisar para carregar os dados.</div></div>`;
     let report = { medicoes: [], indicadores: {} };
     const devicePicker = bindDevicePicker(container, "report-device-picker", { allLabel: "Todos os equipamentos", signal });
 
@@ -49,6 +49,8 @@ export async function mountReports(container, user) {
         macs.forEach((mac) => params.append("esp_id", mac));
         const results = document.getElementById("report-results"); results.innerHTML = `<div class="empty">Carregando relatório...</div>`;
         report = await api(`/api/relatorios?${params}`);
+        document.getElementById("report-csv").disabled = false;
+        document.getElementById("report-pdf").disabled = false;
         const labels = [["Tensão", "tensao", "V"], ["Corrente", "corrente", "A"], ["Potência", "potencia", "W"]];
         results.innerHTML = `<div class="summary-grid report-summary"><article class="summary-card"><div class="summary-label">Medições</div><div class="summary-value">${report.quantidade}</div></article>${labels.map(([label, key, unit]) => { const x = report.indicadores[key]; return `<article class="summary-card"><div class="summary-label">${label} média</div><div class="summary-value">${x.media === null ? "—" : `${formatNumber(x.media)} ${unit}`}</div><div class="summary-note">Mín. ${x.minima === null ? "—" : formatNumber(x.minima)} · Máx. ${x.maxima === null ? "—" : formatNumber(x.maxima)}</div></article>`; }).join("")}</div>
         <section class="panel report-chart-panel"><div class="section-head"><div><h3>Potência ao longo do período</h3><p class="section-sub">${escapeHtml(start)} a ${escapeHtml(end)}</p></div></div><div class="chart-wrap report-chart"><canvas id="report-chart" aria-label="Gráfico de potência do período"></canvas><div id="report-empty" class="empty" hidden>Sem medições no período selecionado.</div></div></section>
@@ -130,7 +132,10 @@ export async function mountReports(container, user) {
         document.getElementById("report-end-time").value = "23:59";
         container.querySelectorAll(".table-filter").forEach((input) => { input.value = ""; });
         Object.keys(columnFilters).forEach((key) => { columnFilters[key] = ""; });
-        load().catch((e) => window.alert(e.message));
+        report = { medicoes: [], indicadores: {} };
+        document.getElementById("report-results").innerHTML = `<div class="empty">Selecione os filtros e clique em Pesquisar para carregar os dados.</div>`;
+        document.getElementById("report-csv").disabled = true;
+        document.getElementById("report-pdf").disabled = true;
     }, { signal });
     document.getElementById("report-summary-toggle").addEventListener("change", (event) => {
         showSummary = event.target.checked;
@@ -162,5 +167,4 @@ export async function mountReports(container, user) {
         }
         win.document.close();
     });
-    await load();
 }

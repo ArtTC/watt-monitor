@@ -37,6 +37,16 @@ export async function mountDeviceDetail(container, mac) {
         <div class="chart-wrap detail-chart"><canvas id="device-power-chart" aria-label="Gráfico de potência"></canvas></div>
         <div class="empty" id="device-chart-empty" hidden>Nenhuma medição disponível para este equipamento.</div>
         <div class="device-last">${latest ? `Última medição: ${formatDate(latest.data_hora)}` : "Aguardando a primeira medição"}</div>
+      </section>
+      <section class="panel" style="margin-top:14px">
+        <div class="section-head"><div><h3>Histórico de tensão</h3><p class="section-sub">Últimas 100 medições recebidas deste ESP32.</p></div><span class="period">${records.length} registro(s)</span></div>
+        <div class="chart-wrap detail-chart"><canvas id="device-voltage-chart" aria-label="Gráfico de tensão"></canvas></div>
+        <div class="empty" id="device-voltage-empty" hidden>Nenhuma medição disponível para este equipamento.</div>
+      </section>
+      <section class="panel" style="margin-top:14px">
+        <div class="section-head"><div><h3>Histórico de corrente</h3><p class="section-sub">Últimas 100 medições recebidas deste ESP32.</p></div><span class="period">${records.length} registro(s)</span></div>
+        <div class="chart-wrap detail-chart"><canvas id="device-current-chart" aria-label="Gráfico de corrente"></canvas></div>
+        <div class="empty" id="device-current-empty" hidden>Nenhuma medição disponível para este equipamento.</div>
       </section>`;
 
     document.getElementById("detail-remove").addEventListener("click", async () => {
@@ -67,21 +77,22 @@ export async function mountDeviceDetail(container, mac) {
             notice.classList.add("show");
         } finally { saveButton.disabled = false; }
     });
-    drawPowerChart(
-        document.getElementById("device-power-chart"),
-        document.getElementById("device-chart-empty"),
-        [...records].reverse()
-    );
+    const chronologicalRecords = [...records].reverse();
+    const charts = [
+        { canvas: "device-power-chart", empty: "device-chart-empty", metric: { key: "potencia", unit: "W" } },
+        { canvas: "device-voltage-chart", empty: "device-voltage-empty", metric: { key: "tensao", unit: "V" } },
+        { canvas: "device-current-chart", empty: "device-current-empty", metric: { key: "corrente", unit: "A" } }
+    ];
+    const drawCharts = () => charts.forEach(({ canvas, empty, metric }) => {
+        const chart = document.getElementById(canvas);
+        const noData = document.getElementById(empty);
+        if (chart && noData) drawPowerChart(chart, noData, chronologicalRecords, metric);
+    });
+    drawCharts();
     window.addEventListener("resize", () => {
-        const canvas = document.getElementById("device-power-chart");
-        const empty = document.getElementById("device-chart-empty");
-        if (canvas && empty) drawPowerChart(canvas, empty, [...records].reverse());
+        drawCharts();
     }, { once: true });
     if (themeListener) window.removeEventListener("themechange", themeListener);
-    themeListener = () => {
-        const canvas = document.getElementById("device-power-chart");
-        const empty = document.getElementById("device-chart-empty");
-        if (canvas && empty) drawPowerChart(canvas, empty, [...records].reverse());
-    };
+    themeListener = drawCharts;
     window.addEventListener("themechange", themeListener);
 }

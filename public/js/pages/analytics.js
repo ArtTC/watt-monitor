@@ -4,9 +4,9 @@ import { renderDevicePicker, bindDevicePicker } from "../components/device-picke
 
 const categories = [
     { id: "energia", name: "Energia", graphs: [["energy-day", "Energia gerada por intervalo"], ["energy-cumulative", "Energia acumulada no período"]] },
-    { id: "potencia", name: "Potência", graphs: [["power-summary", "Potência média, mínima e máxima"], ["power-variation", "Histórico de variações de potência"]] },
-    { id: "tensao", name: "Tensão", graphs: [["voltage-summary", "Tensão média, mínima e máxima"], ["voltage-distribution", "Distribuição das medições de tensão"], ["voltage-oscillation", "Oscilações de tensão"]] },
-    { id: "corrente", name: "Corrente", graphs: [["current-summary", "Corrente média, mínima e máxima"], ["current-distribution", "Distribuição das medições de corrente"], ["current-oscillation", "Oscilações de corrente"]] },
+    { id: "potencia", name: "Potência", graphs: [["power-summary", "Pot\u00eancia m\u00e9dia, m\u00ednima e m\u00e1xima"], ["power-hourly-average", "Pot\u00eancia m\u00e9dia"], ["power-variation", "Hist\u00f3rico de varia\u00e7\u00f5es de pot\u00eancia"]] },
+    { id: "tensao", name: "Tensão", graphs: [["voltage-summary", "Tens\u00e3o m\u00e9dia, m\u00ednima e m\u00e1xima"], ["voltage-daily-average", "Tens\u00e3o m\u00e9dia"], ["voltage-distribution", "Distribui\u00e7\u00e3o das medi\u00e7\u00f5es de tens\u00e3o"], ["voltage-oscillation", "Oscila\u00e7\u00f5es de tens\u00e3o"]] },
+    { id: "corrente", name: "Corrente", graphs: [["current-summary", "Corrente m\u00e9dia, m\u00ednima e m\u00e1xima"], ["current-daily-average", "Corrente m\u00e9dia"], ["current-distribution", "Distribui\u00e7\u00e3o das medi\u00e7\u00f5es de corrente"], ["current-oscillation", "Oscila\u00e7\u00f5es de corrente"]] },
     { id: "anomalias", name: "Diagnóstico e anomalias", graphs: [["anomaly-power-drop", "Quedas bruscas de potência"], ["anomaly-voltage-change", "Alterações significativas de tensão"], ["anomaly-current-change", "Alterações significativas de corrente"], ["anomaly-power-oscillation", "Oscilações excessivas de potência"], ["anomaly-repeated", "Leituras repetidas"], ["anomaly-inconsistency", "Inconsistências entre grandezas elétricas"]] },
     { id: "disponibilidade", name: "Disponibilidade", graphs: [["availability-history", "Histórico de comunicação"], ["availability-percent", "Disponibilidade por período"], ["availability-interruptions", "Quantidade de interrupções"]] }
 ];
@@ -14,7 +14,7 @@ const allGraphIds = categories.flatMap((category) => category.graphs.map(([id]) 
 const presets = [
     ["full", "Análise completa", allGraphIds],
     ["energy", "Análise de energia", categories[0].graphs.map(([id]) => id)],
-    ["electrical", "Análise elétrica", ["power-summary", "voltage-summary", "current-summary"]],
+    ["electrical", "Análise elétrica", ["power-summary", "power-hourly-average", "voltage-summary", "voltage-daily-average", "current-summary", "current-daily-average"]],
     ["anomalies", "Diagnóstico de anomalias", categories.find((item) => item.id === "anomalias").graphs.map(([id]) => id)],
     ["availability", "Disponibilidade", categories.find((item) => item.id === "disponibilidade").graphs.map(([id]) => id)]
 ];

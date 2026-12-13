@@ -70,7 +70,7 @@ function setHoverTargets(canvas, targets) {
     state.targets = targets;
 }
 
-export function drawPowerChart(canvas, emptyElement, records) {
+export function drawPowerChart(canvas, emptyElement, records, metric = { key: "potencia", unit: "W" }) {
     const context = canvas.getContext("2d");
     const light = document.documentElement.dataset.theme === "light";
     const bounds = canvas.getBoundingClientRect();
@@ -91,8 +91,8 @@ export function drawPowerChart(canvas, emptyElement, records) {
 
     emptyElement.hidden = true;
     canvas.style.display = "block";
-    const values = records.map((item) => Number(item.potencia) || 0);
-    const max = Math.max(1, ...values) * 1.18;
+    const values = records.map((item) => Number(item[metric.key]) || 0);
+    const max = Math.max(1e-9, ...values) * 1.18;
     const min = Math.min(0, ...values);
     const left = 43, right = 10, top = 12, bottom = 28;
     const plotWidth = width - left - right;
@@ -116,7 +116,7 @@ export function drawPowerChart(canvas, emptyElement, records) {
     }));
     setHoverTargets(canvas, points.map((point, index) => ({
         ...point,
-        text: `${formatPowerTimestamp(records[index].data_hora)} · ${formatNumber(values[index])} W`
+        text: `${formatPowerTimestamp(records[index].data_hora)} · ${formatNumber(values[index])} ${metric.unit}`
     })));
 
     const gradient = context.createLinearGradient(0, top, 0, top + plotHeight);
