@@ -16,7 +16,8 @@ function integrate(records, bucketType = "day", timezoneOffsetMinutes = 0) {
         while (cursor < end) {
             const date = new Date(cursor - offsetMilliseconds);
             let nextBoundary;
-            if (bucketType === "minute") nextBoundary = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours(), date.getUTCMinutes() + 1) + offsetMilliseconds;
+            if (bucketType === "five-minute") nextBoundary = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours(), Math.floor(date.getUTCMinutes() / 5) * 5 + 5) + offsetMilliseconds;
+            else if (bucketType === "minute") nextBoundary = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours(), date.getUTCMinutes() + 1) + offsetMilliseconds;
             else if (bucketType === "hour") nextBoundary = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours() + 1) + offsetMilliseconds;
             else nextBoundary = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1) + offsetMilliseconds;
             const segmentEnd = Math.min(end, nextBoundary);
@@ -27,8 +28,9 @@ function integrate(records, bucketType = "day", timezoneOffsetMinutes = 0) {
             const day = keyDate.toISOString().slice(0, 10);
             const key = bucketType === "minute"
                 ? `${day} ${String(keyDate.getUTCHours()).padStart(2, "0")}:${String(keyDate.getUTCMinutes()).padStart(2, "0")}`
-                : bucketType === "hour" ? `${day} ${String(keyDate.getUTCHours()).padStart(2, "0")}:00`
-                    : bucketType === "month" ? day.slice(0, 7) : day;
+                : bucketType === "five-minute" ? `${day} ${String(keyDate.getUTCHours()).padStart(2, "0")}:${String(Math.floor(keyDate.getUTCMinutes() / 5) * 5).padStart(2, "0")}`
+                    : bucketType === "hour" ? `${day} ${String(keyDate.getUTCHours()).padStart(2, "0")}:00`
+                        : bucketType === "month" ? day.slice(0, 7) : day;
             totals.set(key, (totals.get(key) || 0) + wh);
             cursor = segmentEnd;
         }

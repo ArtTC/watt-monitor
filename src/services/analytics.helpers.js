@@ -19,13 +19,14 @@ function bucketFor(value, aggregation = "day", timezoneOffsetMinutes = 0) {
     const hour = String(date.getUTCHours()).padStart(2, "0");
     const minute = String(date.getUTCMinutes()).padStart(2, "0");
     if (aggregation === "month") return `${y}-${month}`;
+    if (aggregation === "five-minute") return `${y}-${month}-${day} ${hour}:${String(Math.floor(Number(minute) / 5) * 5).padStart(2, "0")}`;
     if (aggregation === "minute") return `${y}-${month}-${day} ${hour}:${minute}`;
     if (aggregation === "hour") return `${y}-${month}-${day} ${hour}:00`;
     return `${y}-${month}-${day}`;
 }
 
 function intervalName(aggregation) {
-    return ({ minute: "minuto", hour: "hora", day: "dia", month: "m\u00EAs" })[aggregation] || "intervalo";
+    return ({ "five-minute": "5 minutos", minute: "minuto", hour: "hora", day: "dia", month: "m\u00EAs" })[aggregation] || "intervalo";
 }
 
 function localTimestamp(value, timezoneOffsetMinutes = 0) {

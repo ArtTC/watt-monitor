@@ -42,7 +42,7 @@ export async function mountAnalytics(container, user) {
     const { signal } = activeListeners;
     const devices = await api("/api/dispositivos");
     const today = new Date();
-    const startDefault = new Date(today); startDefault.setDate(startDefault.getDate() - 7);
+    const startDefault = new Date(today);
     const selectedGraphs = new Set();
     let appliedFilters = null;
     let hasAppliedFilters = false;
@@ -59,7 +59,7 @@ export async function mountAnalytics(container, user) {
         <div class="field"><label for="analytics-start-time">Hora inicial</label><input id="analytics-start-time" type="time" value="00:00"></div>
         <div class="field"><label for="analytics-end">Data final</label><input id="analytics-end" type="date" value="${localDate(today)}" max="${localDate(today)}"></div>
         <div class="field"><label for="analytics-end-time">Hora final</label><input id="analytics-end-time" type="time" value="23:59"></div>
-        <div class="field"><label for="analytics-group">Agrupar por</label><select id="analytics-group"><option value="minute">Minuto</option><option value="hour" selected>Hora</option><option value="day">Dia</option><option value="month">Mês</option></select></div></div>
+        <div class="field"><label for="analytics-group">Agrupar por</label><select id="analytics-group"><option value="five-minute">5 minutos</option><option value="minute">Minuto</option><option value="hour" selected>Hora</option><option value="day">Dia</option><option value="month">Mês</option></select></div></div>
         <div id="analytics-notice" class="notice" role="alert"></div><div class="form-actions"><button class="btn btn-primary" id="analytics-apply" type="button">Aplicar filtros</button><button class="btn" id="analytics-clear-filters" type="button">Limpar filtros</button></div></section>
       <section class="panel analytics-builder"><div class="section-head"><div><h3>Gráficos disponíveis</h3><p class="section-sub">Selecione vários gráficos e combine-os na mesma tela.</p></div><div class="page-actions"><button class="btn" id="analytics-expand" type="button">Expandir categorias</button><button class="btn" id="analytics-collapse" type="button">Recolher categorias</button></div></div>
         <div class="field analytics-mode-field"><label for="analytics-mode">Tipo de análise</label><select id="analytics-mode"><option value="custom">Análise personalizada</option><optgroup label="Análises prontas">${presets.map(([id, label]) => `<option value="${id}">${label}</option>`).join("")}</optgroup></select><p class="section-sub">Escolha uma análise pronta ou personalize os gráficos e categorias abaixo.</p></div>

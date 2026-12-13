@@ -10,7 +10,7 @@ function formatAxisLabel(value, aggregation) {
     if (match) return `${match[2]}/${match[1].slice(-2)}`;
     match = label.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::\d{2})?$/);
     if (match) {
-        const minute = aggregation === "minute" ? `:${match[5]}` : "";
+        const minute = ["minute", "five-minute"].includes(aggregation) ? `:${match[5]}` : "";
         return `${match[3]}/${match[2]}/${match[1].slice(-2)} ${match[4]}${minute}`;
     }
     return label;

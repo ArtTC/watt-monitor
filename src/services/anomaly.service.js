@@ -1,4 +1,4 @@
-const { groupByDevice, chart, sortedUnique, localTimestamp, round } = require("./analytics.helpers");
+const { groupByDevice, chart, sortedUnique, round, bucketFor } = require("./analytics.helpers");
 
 function median(values) {
     const sorted = [...values].sort((a, b) => a - b);
@@ -58,17 +58,17 @@ function detect(rows, id, knownDevices = []) {
     return events;
 }
 
-function generate(rows, id, knownDevices = [], timezoneOffsetMinutes = 0) {
+function generate(rows, id, knownDevices = [], timezoneOffsetMinutes = 0, aggregation = "day") {
     const events = detect(rows, id, knownDevices);
-    const byDay = new Map();
+    const byInterval = new Map();
     for (const event of events) {
-        const day = localTimestamp(event.data_hora, timezoneOffsetMinutes).slice(0, 10);
-        byDay.set(day, (byDay.get(day) || 0) + 1);
+        const bucket = bucketFor(event.data_hora, aggregation, timezoneOffsetMinutes);
+        byInterval.set(bucket, (byInterval.get(bucket) || 0) + 1);
     }
-    const labels = sortedUnique([...byDay.keys()]);
+    const labels = sortedUnique([...byInterval.keys()]);
     if (!labels.length) labels.push(rows.length ? "Nenhuma indicação" : "Sem medições");
     return {
-        ...chart(id, labels, [{ name: "Indicações", data: labels.map((label) => byDay.get(label) || 0) }], "bar", "ocorrências"),
+        ...chart(id, labels, [{ name: "Indicações", data: labels.map((label) => byInterval.get(label) || 0) }], "bar", "ocorrências"),
         details: events.slice(0, 300),
         total: events.length,
         note: "Sinalização estatística exploratória; não confirma falha física."

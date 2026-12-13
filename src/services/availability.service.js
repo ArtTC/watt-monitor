@@ -35,7 +35,8 @@ function bucketWindows(periodStart, periodEnd, aggregation, timezoneOffsetMinute
         if (windows.length && cursor >= end) break;
         const local = new Date(cursor - timezoneOffsetMinutes * 60000);
         const year = local.getUTCFullYear(), month = local.getUTCMonth(), day = local.getUTCDate(), hour = local.getUTCHours();
-        const nextLocal = aggregation === "minute" ? Date.UTC(year, month, day, hour, local.getUTCMinutes() + 1)
+        const nextLocal = aggregation === "five-minute" ? Date.UTC(year, month, day, hour, Math.floor(local.getUTCMinutes() / 5) * 5 + 5)
+            : aggregation === "minute" ? Date.UTC(year, month, day, hour, local.getUTCMinutes() + 1)
             : aggregation === "hour" ? Date.UTC(year, month, day, hour + 1)
             : aggregation === "month" ? Date.UTC(year, month + 1, 1)
                 : Date.UTC(year, month, day + 1);

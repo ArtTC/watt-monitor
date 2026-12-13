@@ -5,7 +5,6 @@ import { renderDevicePicker, bindDevicePicker } from "../components/device-picke
 let activeListeners = null;
 
 function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
-function defaultStartDate() { const d = new Date(); d.setDate(d.getDate() - 7); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 function localDateTime(date, time) { return new Date(`${date}T${time}:00`).toISOString(); }
 function csvCell(value) { return `"${String(value ?? "").replaceAll('"', '""')}"`; }
 function csvNumber(value) { return Number(value).toLocaleString("pt-BR", { useGrouping: false, maximumFractionDigits: 12 }); }
@@ -27,7 +26,7 @@ export async function mountReports(container, user) {
     container.innerHTML = `<div class="page-heading"><div><div class="eyebrow">Análise de geração</div><h2>Relatórios</h2><p>Consulte medições por equipamento e período e exporte os resultados.</p></div></div>
       <section class="panel"><form id="report-filters"><div class="form-row report-filter-grid">
         <div class="field"><label>Equipamentos</label>${renderDevicePicker({ id: "report-device-picker", devices: choices, allLabel: "Todos os equipamentos" })}</div>
-        <div class="field"><label for="report-start">Data inicial</label><input id="report-start" type="date" required value="${defaultStartDate()}" max="${today()}"></div>
+        <div class="field"><label for="report-start">Data inicial</label><input id="report-start" type="date" required value="${today()}" max="${today()}"></div>
         <div class="field"><label for="report-start-time">Hora inicial</label><input id="report-start-time" type="time" required value="00:00"></div>
         <div class="field"><label for="report-end">Data final</label><input id="report-end" type="date" required value="${today()}" max="${today()}"></div>
         <div class="field"><label for="report-end-time">Hora final</label><input id="report-end-time" type="time" required value="23:59"></div>
@@ -126,7 +125,7 @@ export async function mountReports(container, user) {
     document.getElementById("report-filters").addEventListener("submit", (event) => { event.preventDefault(); load().catch((e) => window.alert(e.message)); }, { signal });
     document.getElementById("report-clear-filters").addEventListener("click", () => {
         container.querySelectorAll(".device-picker-item").forEach((input) => { input.checked = true; }); devicePicker.sync();
-        document.getElementById("report-start").value = defaultStartDate();
+        document.getElementById("report-start").value = today();
         document.getElementById("report-start-time").value = "00:00";
         document.getElementById("report-end").value = today();
         document.getElementById("report-end-time").value = "23:59";
